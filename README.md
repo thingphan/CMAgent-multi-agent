@@ -1,141 +1,194 @@
-# CMAgent — Multi-Agent Curation Pipeline
+<div align="center">
 
-**Controller-guided extraction, verification, and normalization of cell type–marker relationships from biomedical evidence sentences.**
+# 🔬 CMAgent
 
-![CMAgent web portal: search, source evidence, statistics, and export](docs/figures/web_portal_overview.png)
+### Multi-Agent Curation of Cell Type–Marker Relationships from Literature
 
-<sub>CMAgent web portal (from the GIW 2026 poster). The portal is part of the wider project and is **not** included in this repository.</sub>
+*Controller-guided extraction · risk-gated verification · ontology normalization*
 
-| | |
-| --- | --- |
-| **Input** | Evidence sentences (CSV) selected by an upstream classifier, plus PMID metadata |
-| **Output** | Standardized cell type–marker records (Cell Ontology ID + NCBI Gene ID) with evidence and provenance, as CSV and SQLite/PostgreSQL |
-| **Models** | `gpt-4o-mini` for all downstream agents (default) |
-| **Entry point** | `src/pipelines/cellmarker_v2_6_strict/run_pipeline.py` |
+<p>
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
+  <img alt="gpt-4o-mini agents" src="https://img.shields.io/badge/Agents-gpt--4o--mini-412991?logo=openai&logoColor=white">
+  <img alt="KCC 2026" src="https://img.shields.io/badge/KCC-2026-0A66C2">
+  <img alt="GIW 2026" src="https://img.shields.io/badge/GIW-2026-1B8A5A">
+  <img alt="Research snapshot" src="https://img.shields.io/badge/status-research%20snapshot-lightgrey">
+</p>
 
-## Contents
+<p>
+  <a href="docs/publications/KCC_2026_paper.pdf"><b>📄 KCC paper</b></a> ·
+  <a href="docs/publications/GIW_2026_long_abstract.pdf"><b>📝 GIW abstract</b></a> ·
+  <a href="docs/publications/GIW_poster.pdf"><b>🖼️ GIW poster</b></a> ·
+  <a href="#-quick-start"><b>🚀 Quick start</b></a>
+</p>
 
-- [Overview](#overview)
-- [Research materials](#research-materials)
-- [Scope of this repository](#scope-of-this-repository)
-- [Pipeline](#pipeline)
-- [Results reported in the papers](#results-reported-in-the-papers)
-- [Web portal](#web-portal)
-- [Quick start with Docker](#quick-start-with-docker)
-- [Input contract](#input-contract)
-- [Local execution](#local-execution)
-- [Repository layout](#repository-layout)
-- [Authorship and reuse](#authorship-and-reuse)
+<img src="docs/figures/web_portal_overview.png" alt="CMAgent web portal: search, source evidence, statistics, and export" width="100%">
 
-## Overview
+<sub>CMAgent web portal (from the GIW 2026 poster) — part of the wider project, <b>not</b> included in this repository.</sub>
 
-Keeping manually curated marker databases such as CellMarker up to date is hard as the literature grows. CMAgent combines LLM-refined evidence-sentence selection with a multi-agent curation stage that extracts relations, verifies risky ones, and maps entities to standard identifiers, so every record stays linked to its supporting sentence and PMID.
+</div>
 
-This repository implements the **downstream multi-agent curation stage** (relation extraction → selective verification → normalization → persistence).
+<br>
 
-## Research materials
+## ✨ At a glance
 
-| Material | File |
-| --- | --- |
-| KCC 2026 paper | [KCC_2026_paper.pdf](docs/publications/KCC_2026_paper.pdf) |
-| Submitted GIW 2026 long abstract | [GIW_2026_long_abstract.pdf](docs/publications/GIW_2026_long_abstract.pdf) |
-| GIW 2026 poster | [GIW_poster.pdf](docs/publications/GIW_poster.pdf) |
+<table>
+<tr>
+<td width="25%" align="center"><b>📥 Input</b><br><br>Evidence sentences (CSV) from an upstream classifier + PMID metadata</td>
+<td width="25%" align="center"><b>🤖 Agents</b><br><br>Extraction · Verification · Cell & Gene Normalization, coordinated by a Controller</td>
+<td width="25%" align="center"><b>🧬 Standards</b><br><br>Cell Ontology (CL) IDs and NCBI Gene IDs, Human & Mouse</td>
+<td width="25%" align="center"><b>📤 Output</b><br><br>CSV + SQLite/PostgreSQL records with evidence and provenance</td>
+</tr>
+</table>
 
-The long abstract describes *CMAgent: A Multi-Agent System for Automated Cell Type–Marker Curation from Literature*. The KCC paper describes *CMAgent: An LLM-Based Curation Agent for Cell Type–Marker Relationships in Single-Cell RNA-seq Annotation*. These documents cover the wider collaborative work and may describe stages or experiments beyond this code release.
+<div align="center">
 
-## Scope of this repository
+| 🎯 F1 | 🔁 Recall | 📈 P@10 | 🛡️ Ablation |
+| :---: | :---: | :---: | :---: |
+| **0.52** on 376 labeled sentences | **0.61** vs 0.44 (MarkerGeneBERT) | **0.84** evidence-sentence ranking | every component removed → F1 drops |
+
+<sub>Numbers are reported in the attached papers for the wider collaborative system — see <a href="#-results-reported-in-the-papers">details and caveats</a>.</sub>
+
+</div>
+
+## 📚 Contents
+
+[Scope](#-scope-of-this-repository) · [Pipeline](#-pipeline) · [Results](#-results-reported-in-the-papers) · [Web portal](#-web-portal) · [Quick start](#-quick-start) · [Input contract](#-input-contract) · [Local run](#-local-execution) · [Layout](#-repository-layout) · [Reuse](#-authorship-and-reuse)
+
+---
+
+## 🧭 Scope of this repository
 
 This is the **downstream multi-agent curation component contributed by Myeongkwan Kim** to the collaborative CMAgent project. It starts from evidence sentences supplied by an upstream system.
 
-**Not included:** literature retrieval/ranking, sentence-classifier training and inference, label-refinement code, classifier weights, experimental scripts, ablations, evaluation datasets, generated results, and the web portal. The papers describe the broader system; their inclusion does not imply that every component is implemented here.
-
-**Packaging check:** the Docker image was built and exercised through Compose using synthetic inputs, reference fixtures, and mocked model responses. Checks covered all four agents, risk-gated verification, CSV/SQLite persistence, checkpoint resumption without repeated model calls, and empty-relation handling. Live model quality and the upstream classifier were not evaluated as part of packaging this release.
-
-## Pipeline
-
-![CMAgent pipeline overview showing upstream sentence selection and downstream multi-agent relation curation](docs/figures/giw_overview.png)
-
-[View the original overview (PDF)](docs/figures/giw_overview.pdf)
-
-The figure shows the full collaborative workflow. This repository implements the green section on the right: relation extraction, selective verification, and cell/gene normalization. The label-refinement and sentence-classification stages (left, blue) and the database/web portal front end are outside this release.
-
-| Component | Role |
+| ✅ Included | ❌ Not included |
 | --- | --- |
-| **Controller** | Prepares work items, coordinates stages, checkpoints decisions, and retries incomplete work. |
-| **Extraction Agent** | Extracts specific/broad cell mentions, marker mentions, polarity, confidence, and supporting spans as structured responses. Dictionary hints from the controller guide a zero-shot prompt. |
-| **Verification Agent** | Reviews candidates flagged by the risk gate (e.g. indirect or ambiguous wording such as *inhibition*, *recruitment*). Low-risk candidates are kept without another model call. If verification is unavailable, a recorded fail-open policy applies and the work is retried within the configured cycle limit. |
-| **Normalization Agents** | For mentions unresolved by local mapping, choose from retrieved Cell Ontology or species-specific NCBI Gene candidates. Validation constrains identifiers to the supplied candidate list. |
-| **Persistence** | Stores evidence, PMID, source mentions, and provenance next to standardized identifiers. Positive, negative, and uncertain relations are retained. |
+| Relation extraction | Literature retrieval / ranking |
+| Risk-gated verification | Classifier training, inference, weights |
+| Cell & gene normalization | Label-refinement code |
+| CSV / SQLite / PostgreSQL persistence | Experiment scripts, ablations, evaluation data, generated results |
+| Docker one-shot job | Web portal front end |
 
-Defaults enable dictionary hints, selective verification, and normalization agents with `gpt-4o-mini`. No few-shot examples or gold labels are required. The entry-point directory uses relative symlinks to the canonical source files.
+The two papers — *CMAgent: A Multi-Agent System for Automated Cell Type–Marker Curation from Literature* (GIW abstract) and *CMAgent: An LLM-Based Curation Agent for Cell Type–Marker Relationships in Single-Cell RNA-seq Annotation* (KCC paper) — describe the broader system and may cover stages or experiments beyond this release.
 
-**Example** — *"Astrocyte cells expressed GFAP"* → `astrocyte (CL:0000127)` – `GFAP (NCBI Gene 2670)`.
+> [!NOTE]
+> **Packaging check.** The Docker image was built and exercised through Compose using synthetic inputs, reference fixtures, and mocked model responses. Checks covered all four agents, risk-gated verification, CSV/SQLite persistence, checkpoint resumption without repeated model calls, and empty-relation handling. Live model quality and the upstream classifier were not evaluated as part of packaging this release.
 
-## Results reported in the papers
+## 🧩 Pipeline
 
-> These numbers come from the attached papers and poster, which cover the wider collaborative system. This repository does not include the evaluation code or data, and does not claim to reproduce them.
+<div align="center">
+<img src="docs/figures/giw_overview.png" alt="CMAgent pipeline overview showing upstream sentence selection and downstream multi-agent relation curation" width="100%">
 
-**Evidence-sentence selection** (top-10 ranking on 57 unseen papers): the refined BioMedBERT ensemble reaches P@10 = 0.84, versus 0.55 for the MarkerGeneBERT spaCy baseline. Label refinement raised sentence-classification F1 from 0.43 to 0.69.
+<sub><a href="docs/figures/giw_overview.pdf">View the original overview (PDF)</a></sub>
+</div>
 
-![Top-10 evidence-sentence ranking performance across models](docs/figures/evidence_sentence_ranking.png)
+The figure shows the full collaborative workflow. This repository implements the **green box on the right**; the blue label-refinement stage and the database/web portal are outside this release.
 
-**Multi-agent relation curation** (376 human-labeled sentences):
+| | Component | What it does |
+| :---: | --- | --- |
+| 🎛️ | **Controller** | Prepares work items, coordinates stages, checkpoints decisions, retries incomplete work. |
+| 🔎 | **Extraction Agent** | Extracts specific/broad cell mentions, marker mentions, polarity, confidence, and supporting spans as structured responses, guided by dictionary hints and a zero-shot prompt. |
+| 🚦 | **Risk Gate + Verification Agent** | Flags risky or ambiguous wording (e.g. *inhibition*, *recruitment*) and sends only those candidates to verification; low-risk ones skip the extra model call. If verification is unavailable, a recorded fail-open policy applies and the work is retried within the cycle limit. |
+| 🏷️ | **Normalization Agents** | For mentions local mapping cannot resolve, pick from retrieved Cell Ontology or species-specific NCBI Gene candidates. Output is constrained to the supplied candidate list. |
+| 💾 | **Persistence** | Stores evidence, PMID, source mentions, and provenance beside standardized IDs. Positive, negative, and uncertain relations are all kept. |
+
+> **Example** — *"Astrocyte cells expressed GFAP."* → `astrocyte` (CL:0000127) ⇄ `GFAP` (NCBI Gene 2670)
+
+Defaults enable dictionary hints, selective verification, and normalization agents with `gpt-4o-mini`. No few-shot examples or gold labels are needed. The supported entry point is `src/pipelines/cellmarker_v2_6_strict/run_pipeline.py`; its directory uses relative symlinks to the canonical sources.
+
+## 📊 Results reported in the papers
+
+> [!IMPORTANT]
+> These numbers come from the attached papers and poster, which cover the wider collaborative system. This repository does not include the evaluation code or data and does not claim to reproduce them.
+
+### Evidence-sentence selection
+
+Top-10 ranking on 57 unseen papers. LLM-based label refinement raised sentence-classification F1 from **0.43 → 0.69**, and the refined BioMedBERT ensemble reaches **P@10 = 0.84** (MarkerGeneBERT spaCy baseline: 0.55).
+
+<div align="center">
+<img src="docs/figures/evidence_sentence_ranking.png" alt="Top-10 evidence-sentence ranking performance across models" width="85%">
+</div>
+
+### Multi-agent relation curation
+
+Evaluated on 376 human-labeled sentences.
+
+<table>
+<tr>
+<td valign="top">
+
+**Ablation**
 
 | Method | F1 | ΔF1 |
-| --- | --- | --- |
+| --- | :---: | :---: |
 | **CMAgent** | **0.52** | – |
 | w/o Dictionary Hint | 0.49 | −0.03 |
 | w/o Verification Agent | 0.51 | −0.01 |
 | w/o Normalization Agent | 0.51 | −0.01 |
 
-| Method (string-level matching, pre-normalization) | Precision | Recall | F1 |
-| --- | --- | --- | --- |
+</td>
+<td valign="top">
+
+**vs. baseline** (string-level, pre-normalization)
+
+| Method | P | R | F1 |
+| --- | :---: | :---: | :---: |
 | **CMAgent** | **0.36** | **0.61** | **0.46** |
 | MarkerGeneBERT NER | 0.29 | 0.44 | 0.35 |
 
-Selective verification reduced false positives by 5.96% without recall loss, and normalization recovered 7.26% of unmapped cell mentions and 52.94% of gene mentions. Evaluation is limited by the PMID-specific coverage of the CellMarker reference.
+</td>
+</tr>
+</table>
 
-## Web portal
+- 🛡️ Selective verification reduced false positives by **5.96%** without recall loss.
+- 🏷️ Normalization recovered **7.26%** of unmapped cell mentions and **52.94%** of gene mentions.
+- ⚠️ Evaluation is limited by the PMID-specific coverage of the CellMarker reference.
 
-The curated records are exposed through a searchable web portal in the full CMAgent system (shown in the poster). Only the database support modules in `webapp/backend/` are included here, since ingestion imports them.
+## 🌐 Web portal
 
-| | |
-| --- | --- |
-| ![Search and filtering](docs/figures/web_portal_1_search.png) | ![Relation source from literature](docs/figures/web_portal_2_evidence.png) |
-| **Flexible multi-parameter search & filtering** | **Relation source from literature** |
-| ![Statistical distribution and summary](docs/figures/web_portal_3_statistics.png) | ![Customizable data export](docs/figures/web_portal_4_export.png) |
-| **Statistical distribution & summary** | **Customizable data export** |
+In the full CMAgent system, curated records are served through a searchable portal. Only the database support modules in `webapp/backend/` are included here, because ingestion imports them.
 
-## Quick start with Docker
+<table>
+<tr>
+<td width="50%"><img src="docs/figures/web_portal_1_search.png" alt="Search and filtering"><br><sub><b>🔍 Flexible multi-parameter search & filtering</b></sub></td>
+<td width="50%"><img src="docs/figures/web_portal_2_evidence.png" alt="Relation source from literature"><br><sub><b>📖 Relation source from literature</b></sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/figures/web_portal_3_statistics.png" alt="Statistical distribution and summary"><br><sub><b>📈 Statistical distribution & summary</b></sub></td>
+<td width="50%"><img src="docs/figures/web_portal_4_export.png" alt="Customizable data export"><br><sub><b>⬇️ Customizable data export</b></sub></td>
+</tr>
+</table>
 
-Requirements: Docker Engine with the Compose plugin, an OpenAI API key, and the external reference resources described in [Reference resources](docs/REFERENCE_RESOURCES.md). Classifier models are not required. Dependencies use compatible version ranges rather than a frozen lock.
+## 🚀 Quick start
 
-1. Clone the repository and create the local configuration:
+**Requirements:** Docker Engine with the Compose plugin, an OpenAI API key, and the external resources described in [Reference resources](docs/REFERENCE_RESOURCES.md). No classifier models are needed. Dependencies use compatible version ranges rather than a frozen lock.
 
-   ```bash
-   git clone https://github.com/thingphan/CMAgent-multi-agent.git
-   cd CMAgent-multi-agent
-   cp .env.example .env
-   mkdir -p inputs outputs resources
-   export CMAGENT_UID="$(id -u)" CMAGENT_GID="$(id -g)"
-   ```
+**1 · Clone and configure**
 
-2. Put your API key in `.env`. Set `CMAGENT_INPUT_DIR` to the upstream output directory and `CMAGENT_RESOURCES_DIR` to the reference-resource directory. Both input files must be complete before the job starts:
+```bash
+git clone https://github.com/thingphan/CMAgent-multi-agent.git
+cd CMAgent-multi-agent
+cp .env.example .env
+mkdir -p inputs outputs resources
+export CMAGENT_UID="$(id -u)" CMAGENT_GID="$(id -g)"
+```
 
-   ```text
-   <upstream-output>/
-   ├── input_sentences.csv
-   └── pmid_metadata.csv
-   ```
+**2 · Point to your data** — put your API key in `.env`, set `CMAGENT_INPUT_DIR` to the upstream output directory and `CMAGENT_RESOURCES_DIR` to the reference resources. Both input files must be complete before the job starts:
 
-3. Build and run:
+```text
+<upstream-output>/
+├── input_sentences.csv
+└── pmid_metadata.csv
+```
 
-   ```bash
-   docker compose build pipeline
-   docker compose run --rm pipeline
-   ```
+**3 · Build and run**
 
-Input and reference directories are mounted read-only. All artifacts go to the configured output directory:
+```bash
+docker compose build pipeline
+docker compose run --rm pipeline
+```
+
+Inputs and references are mounted read-only. Everything is written to the output directory:
 
 ```text
 outputs/
@@ -147,9 +200,12 @@ outputs/
 └── cell_marker.db
 ```
 
-The image is a one-shot CLI job: run it after the upstream process finishes, e.g. `your-upstream-command && docker compose run --rm pipeline`. It does not poll or start the classifier. Reuse the same run name to resume the same inputs and configuration; choose a new name when either changes.
+The image is a **one-shot CLI job**: run it after the upstream process finishes, e.g. `your-upstream-command && docker compose run --rm pipeline`. It does not poll or start the classifier. Reuse a run name to resume the same inputs and configuration; pick a new name when either changes.
 
-For different upstream filenames, pass the full command:
+<details>
+<summary><b>Custom filenames and dry run</b></summary>
+
+<br>
 
 ```bash
 docker compose run --rm pipeline \
@@ -169,29 +225,45 @@ docker compose run --rm pipeline \
 
 `--dry-run` checks the wrapper's input/entry-point paths and prints the controller command; it does not validate all resources or execute stages. See [Upstream integration](docs/UPSTREAM_INTEGRATION.md) for the CSV contract and Compose-to-Compose wiring.
 
-## Input contract
+</details>
 
-`input_sentences.csv`
+## 📋 Input contract
 
-| Column | Meaning |
-| --- | --- |
-| `row_id` | Unique integer sentence ID, stable across retries |
-| `PMID` | Source PubMed identifier |
-| `sentence` | Evidence sentence to curate |
+<table>
+<tr>
+<td valign="top">
 
-`pmid_metadata.csv`
+**`input_sentences.csv`**
 
 | Column | Meaning |
 | --- | --- |
-| `PMID` | Identifier matching the sentence file |
-| `Species` | Species context; the gene candidate retriever supports `Human` and `Mouse` |
-| `Tissue` | Tissue context, or empty when unavailable |
+| `row_id` | Unique integer ID, stable across retries |
+| `PMID` | Source PubMed ID |
+| `sentence` | Evidence sentence |
 
-Multiple sentence rows may share a PMID. Conflicting metadata rows for a PMID are rejected. Metadata is optional at the CLI level, but species is needed for reliable species-specific gene mapping. An optional `pseudo_label` column is supported: if present, only `POS` rows are processed. Prefer exporting only selected sentences with the three required columns.
+</td>
+<td valign="top">
 
-## Local execution
+**`pmid_metadata.csv`**
 
-Python 3.12 is used by the Docker image. From the repository root:
+| Column | Meaning |
+| --- | --- |
+| `PMID` | Matches the sentence file |
+| `Species` | `Human` or `Mouse` |
+| `Tissue` | Tissue, or empty |
+
+</td>
+</tr>
+</table>
+
+Multiple sentences may share a PMID; conflicting metadata for a PMID is rejected. Metadata is optional at the CLI level, but species is needed for reliable gene mapping. An optional `pseudo_label` column is supported — if present, only `POS` rows are processed. Prefer exporting only selected sentences with the three required columns.
+
+## 💻 Local execution
+
+<details>
+<summary><b>Run without Docker (Python 3.12)</b></summary>
+
+<br>
 
 ```bash
 python -m venv .venv
@@ -211,7 +283,9 @@ Local runs default to `results/full/runs/<run-name>/` and SQLite at `data/proces
 
 The canonical CSV stores rows with both CL and NCBI Gene IDs; relational ingestion additionally requires a species taxonomy ID. Unmapped candidates remain inspectable in run artifacts. A run with no extracted relations writes empty artifacts and returns without updating databases.
 
-## Repository layout
+</details>
+
+## 🗂️ Repository layout
 
 ```text
 src/extraction/       Structured relation extraction and dictionary hints
@@ -224,8 +298,8 @@ data/mapping/         Runtime alias configuration (not evaluation labels)
 docs/                 Integration/resource docs, figures, and research PDFs
 ```
 
-Raw literature, reference-cache snapshots, credentials, model weights, input corpora, databases, and generated run artifacts are not bundled. Prepare the external resources before a full run. Model-backed results depend on the supplied inputs, reference resources, and model responses; attaching the papers is not a claim that this release reproduces every reported experiment.
+Raw literature, reference-cache snapshots, credentials, model weights, input corpora, databases, and generated run artifacts are not bundled — prepare the external resources before a full run. Model-backed results depend on the supplied inputs, reference resources, and model responses; attaching the papers is not a claim that this release reproduces every reported experiment.
 
-## Authorship and reuse
+## 📜 Authorship and reuse
 
 This is a research portfolio snapshot, not a packaged software release, shared for research visibility and discussion. Please contact the repository owner before reusing the code or reproducing institutional-access collection workflows.
