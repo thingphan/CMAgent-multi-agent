@@ -61,28 +61,23 @@
 
 <table>
 <tr>
-<td width="140" valign="top"><b>2026</b><br>KCC 2026<br><sub>Korea Computer Congress (한국컴퓨터종합학술대회), KIISE</sub><br><br><sub>Conference paper (Korean)</sub></td>
+<td width="130" valign="top"><a href="docs/publications/GIW_poster.pdf"><img src="docs/figures/thumb_giw_poster.png" alt="GIW 2026 poster" width="120"></a></td>
+<td valign="top">
+<b>CMAgent: A Multi-Agent System for Automated Cell Type–Marker Curation from Literature</b><br>
+<b>Myeongkwan Kim</b>, Donghoo Kim, Jiyeong Shin, Minsik Oh<br>
+<i>BIOINFO/GIW ISCB-Asia 2026</i> &middot; Nov 2026<br>
+<sub><code>Poster</code> &nbsp; <code>International</code></sub><br>
+<a href="docs/publications/GIW_2026_long_abstract.pdf">Long abstract</a> &middot; <a href="docs/publications/GIW_poster.pdf">Poster</a> &middot; <a href="#quick-start">Code</a>
+</td>
+</tr>
+<tr>
+<td width="130" valign="top"><a href="docs/publications/KCC_2026_paper.pdf"><img src="docs/figures/thumb_kcc_paper.png" alt="KCC 2026 paper" width="120"></a></td>
 <td valign="top">
 <b>CMAgent: An LLM-Based Curation Agent for Cell Type–Marker Relationships in Single-Cell RNA-seq Annotation</b><br>
-<sub>CMAgent: 단일세포 RNA-seq 주석을 위한 LLM 기반 세포 유형–마커 관계 큐레이션 에이전트</sub><br>
-Donghoo Kim, <b>Myeongkwan Kim</b>, Jiyeong Shin, Minsik Oh &middot; Myongji University<br>
-<a href="docs/publications/KCC_2026_paper.pdf">PDF</a>
-</td>
-</tr>
-<tr>
-<td width="140" valign="top"><b>2026</b><br>GIW 2026<br><sub>Genome Informatics Workshop</sub><br><br><sub>Long abstract (submitted)</sub></td>
-<td valign="top">
-<b>CMAgent: A Multi-Agent System for Automated Cell Type–Marker Curation from Literature</b><br>
-<b>Myeongkwan Kim</b>, Donghoo Kim, Jiyeong Shin, Minsik Oh &middot; Myongji University<br>
-<a href="docs/publications/GIW_2026_long_abstract.pdf">PDF</a>
-</td>
-</tr>
-<tr>
-<td width="140" valign="top"><b>2026</b><br>GIW 2026<br><sub>Genome Informatics Workshop</sub><br><br><sub>Poster</sub></td>
-<td valign="top">
-<b>CMAgent: A Multi-Agent System for Automated Cell Type–Marker Curation from Literature</b><br>
-<b>Myeongkwan Kim</b>, Donghoo Kim, Jiyeong Shin, Minsik Oh &middot; Myongji University<br>
-<a href="docs/publications/GIW_poster.pdf">PDF</a>
+Donghoo Kim*, <b>Myeongkwan Kim</b>*, Jiyeong Shin, Minsik Oh &nbsp;<sub>*equal contribution</sub><br>
+<i>Korea Computer Congress (KCC) 2026</i> &middot; Jun 2026 &middot; oral, presented by Donghoo Kim<br>
+<sub><code>Oral</code> &nbsp; <code>Co-first author</code></sub><br>
+<a href="docs/publications/KCC_2026_paper.pdf">Paper</a> &middot; <a href="#quick-start">Code</a>
 </td>
 </tr>
 </table>
