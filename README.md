@@ -16,7 +16,7 @@
 </p>
 
 <p>
-  <a href="#publications"><b>Publications</b></a> ·
+  <a href="#papers--presentations"><b>Papers & Presentations</b></a> ·
   <a href="#pipeline"><b>Pipeline</b></a> ·
   <a href="#results-reported-in-the-papers"><b>Results</b></a> ·
   <a href="#quick-start"><b>Quick start</b></a>
@@ -53,11 +53,11 @@
 
 ## Contents
 
-[Publications](#publications) · [Scope](#scope-of-this-repository) · [Pipeline](#pipeline) · [Results](#results-reported-in-the-papers) · [Web portal](#web-portal) · [Quick start](#quick-start) · [Input contract](#input-contract) · [Local run](#local-execution) · [Layout](#repository-layout) · [Reuse](#authorship-and-reuse)
+[Papers & Presentations](#papers--presentations) · [Scope](#scope-of-this-repository) · [Pipeline](#pipeline) · [Results](#results-reported-in-the-papers) · [Web portal](#web-portal) · [Quick start](#quick-start) · [Input contract](#input-contract) · [Local run](#local-execution) · [Layout](#repository-layout) · [Reuse](#authorship-and-reuse)
 
 ---
 
-## Publications
+## Papers & Presentations
 
 <table>
 <tr>
