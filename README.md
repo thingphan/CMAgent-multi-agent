@@ -16,9 +16,9 @@
 </p>
 
 <p>
-  <a href="docs/publications/KCC_2026_paper.pdf"><b>KCC paper</b></a> ·
-  <a href="docs/publications/GIW_2026_long_abstract.pdf"><b>GIW abstract</b></a> ·
-  <a href="docs/publications/GIW_poster.pdf"><b>GIW poster</b></a> ·
+  <a href="#publications"><b>Publications</b></a> ·
+  <a href="#pipeline"><b>Pipeline</b></a> ·
+  <a href="#results-reported-in-the-papers"><b>Results</b></a> ·
   <a href="#quick-start"><b>Quick start</b></a>
 </p>
 
@@ -53,9 +53,41 @@
 
 ## Contents
 
-[Scope](#scope-of-this-repository) · [Pipeline](#pipeline) · [Results](#results-reported-in-the-papers) · [Web portal](#web-portal) · [Quick start](#quick-start) · [Input contract](#input-contract) · [Local run](#local-execution) · [Layout](#repository-layout) · [Reuse](#authorship-and-reuse)
+[Publications](#publications) · [Scope](#scope-of-this-repository) · [Pipeline](#pipeline) · [Results](#results-reported-in-the-papers) · [Web portal](#web-portal) · [Quick start](#quick-start) · [Input contract](#input-contract) · [Local run](#local-execution) · [Layout](#repository-layout) · [Reuse](#authorship-and-reuse)
 
 ---
+
+## Publications
+
+<table>
+<tr>
+<td width="140" valign="top"><b>2026</b><br>KCC 2026<br><sub>Korea Computer Congress (한국컴퓨터종합학술대회), KIISE</sub><br><br><sub>Conference paper (Korean)</sub></td>
+<td valign="top">
+<b>CMAgent: An LLM-Based Curation Agent for Cell Type–Marker Relationships in Single-Cell RNA-seq Annotation</b><br>
+<sub>CMAgent: 단일세포 RNA-seq 주석을 위한 LLM 기반 세포 유형–마커 관계 큐레이션 에이전트</sub><br>
+Donghoo Kim, <b>Myeongkwan Kim</b>, Jiyeong Shin, Minsik Oh &middot; Myongji University<br>
+<a href="docs/publications/KCC_2026_paper.pdf">PDF</a>
+</td>
+</tr>
+<tr>
+<td width="140" valign="top"><b>2026</b><br>GIW 2026<br><sub>Genome Informatics Workshop</sub><br><br><sub>Long abstract (submitted)</sub></td>
+<td valign="top">
+<b>CMAgent: A Multi-Agent System for Automated Cell Type–Marker Curation from Literature</b><br>
+<b>Myeongkwan Kim</b>, Donghoo Kim, Jiyeong Shin, Minsik Oh &middot; Myongji University<br>
+<a href="docs/publications/GIW_2026_long_abstract.pdf">PDF</a>
+</td>
+</tr>
+<tr>
+<td width="140" valign="top"><b>2026</b><br>GIW 2026<br><sub>Genome Informatics Workshop</sub><br><br><sub>Poster</sub></td>
+<td valign="top">
+<b>CMAgent: A Multi-Agent System for Automated Cell Type–Marker Curation from Literature</b><br>
+<b>Myeongkwan Kim</b>, Donghoo Kim, Jiyeong Shin, Minsik Oh &middot; Myongji University<br>
+<a href="docs/publications/GIW_poster.pdf">PDF</a>
+</td>
+</tr>
+</table>
+
+The papers and poster cover the wider collaborative system and may describe stages or experiments beyond this code release; see [Scope](#scope-of-this-repository).
 
 ## Scope of this repository
 
@@ -69,7 +101,6 @@ This is the **downstream multi-agent curation component contributed by Myeongkwa
 | CSV / SQLite / PostgreSQL persistence | Experiment scripts, ablations, evaluation data, generated results |
 | Docker one-shot job | Web portal front end |
 
-The two papers — *CMAgent: A Multi-Agent System for Automated Cell Type–Marker Curation from Literature* (GIW abstract) and *CMAgent: An LLM-Based Curation Agent for Cell Type–Marker Relationships in Single-Cell RNA-seq Annotation* (KCC paper) — describe the broader system and may cover stages or experiments beyond this release.
 
 > [!NOTE]
 > **Packaging check.** The Docker image was built and exercised through Compose using synthetic inputs, reference fixtures, and mocked model responses. Checks covered all four agents, risk-gated verification, CSV/SQLite persistence, checkpoint resumption without repeated model calls, and empty-relation handling. Live model quality and the upstream classifier were not evaluated as part of packaging this release.
