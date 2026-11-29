@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔬 CMAgent
+# CMAgent
 
 ### Multi-Agent Curation of Cell Type–Marker Relationships from Literature
 
@@ -16,10 +16,10 @@
 </p>
 
 <p>
-  <a href="docs/publications/KCC_2026_paper.pdf"><b>📄 KCC paper</b></a> ·
-  <a href="docs/publications/GIW_2026_long_abstract.pdf"><b>📝 GIW abstract</b></a> ·
-  <a href="docs/publications/GIW_poster.pdf"><b>🖼️ GIW poster</b></a> ·
-  <a href="#-quick-start"><b>🚀 Quick start</b></a>
+  <a href="docs/publications/KCC_2026_paper.pdf"><b>KCC paper</b></a> ·
+  <a href="docs/publications/GIW_2026_long_abstract.pdf"><b>GIW abstract</b></a> ·
+  <a href="docs/publications/GIW_poster.pdf"><b>GIW poster</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a>
 </p>
 
 <img src="docs/figures/web_portal_overview.png" alt="CMAgent web portal: search, source evidence, statistics, and export" width="100%">
@@ -30,38 +30,38 @@
 
 <br>
 
-## ✨ At a glance
+## At a glance
 
 <table>
 <tr>
-<td width="25%" align="center"><b>📥 Input</b><br><br>Evidence sentences (CSV) from an upstream classifier + PMID metadata</td>
-<td width="25%" align="center"><b>🤖 Agents</b><br><br>Extraction · Verification · Cell & Gene Normalization, coordinated by a Controller</td>
-<td width="25%" align="center"><b>🧬 Standards</b><br><br>Cell Ontology (CL) IDs and NCBI Gene IDs, Human & Mouse</td>
-<td width="25%" align="center"><b>📤 Output</b><br><br>CSV + SQLite/PostgreSQL records with evidence and provenance</td>
+<td width="25%" align="center"><b>Input</b><br><br>Evidence sentences (CSV) from an upstream classifier + PMID metadata</td>
+<td width="25%" align="center"><b>Agents</b><br><br>Extraction · Verification · Cell & Gene Normalization, coordinated by a Controller</td>
+<td width="25%" align="center"><b>Standards</b><br><br>Cell Ontology (CL) IDs and NCBI Gene IDs, Human & Mouse</td>
+<td width="25%" align="center"><b>Output</b><br><br>CSV + SQLite/PostgreSQL records with evidence and provenance</td>
 </tr>
 </table>
 
 <div align="center">
 
-| 🎯 F1 | 🔁 Recall | 📈 P@10 | 🛡️ Ablation |
+| F1 | Recall | P@10 | Ablation |
 | :---: | :---: | :---: | :---: |
 | **0.52** on 376 labeled sentences | **0.61** vs 0.44 (MarkerGeneBERT) | **0.84** evidence-sentence ranking | every component removed → F1 drops |
 
-<sub>Numbers are reported in the attached papers for the wider collaborative system — see <a href="#-results-reported-in-the-papers">details and caveats</a>.</sub>
+<sub>Numbers are reported in the attached papers for the wider collaborative system — see <a href="#results-reported-in-the-papers">details and caveats</a>.</sub>
 
 </div>
 
-## 📚 Contents
+## Contents
 
-[Scope](#-scope-of-this-repository) · [Pipeline](#-pipeline) · [Results](#-results-reported-in-the-papers) · [Web portal](#-web-portal) · [Quick start](#-quick-start) · [Input contract](#-input-contract) · [Local run](#-local-execution) · [Layout](#-repository-layout) · [Reuse](#-authorship-and-reuse)
+[Scope](#scope-of-this-repository) · [Pipeline](#pipeline) · [Results](#results-reported-in-the-papers) · [Web portal](#web-portal) · [Quick start](#quick-start) · [Input contract](#input-contract) · [Local run](#local-execution) · [Layout](#repository-layout) · [Reuse](#authorship-and-reuse)
 
 ---
 
-## 🧭 Scope of this repository
+## Scope of this repository
 
 This is the **downstream multi-agent curation component contributed by Myeongkwan Kim** to the collaborative CMAgent project. It starts from evidence sentences supplied by an upstream system.
 
-| ✅ Included | ❌ Not included |
+|  Included |  Not included |
 | --- | --- |
 | Relation extraction | Literature retrieval / ranking |
 | Risk-gated verification | Classifier training, inference, weights |
@@ -74,7 +74,7 @@ The two papers — *CMAgent: A Multi-Agent System for Automated Cell Type–Mark
 > [!NOTE]
 > **Packaging check.** The Docker image was built and exercised through Compose using synthetic inputs, reference fixtures, and mocked model responses. Checks covered all four agents, risk-gated verification, CSV/SQLite persistence, checkpoint resumption without repeated model calls, and empty-relation handling. Live model quality and the upstream classifier were not evaluated as part of packaging this release.
 
-## 🧩 Pipeline
+## Pipeline
 
 <div align="center">
 <img src="docs/figures/giw_overview.png" alt="CMAgent pipeline overview showing upstream sentence selection and downstream multi-agent relation curation" width="100%">
@@ -84,19 +84,19 @@ The two papers — *CMAgent: A Multi-Agent System for Automated Cell Type–Mark
 
 The figure shows the full collaborative workflow. This repository implements the **green box on the right**; the blue label-refinement stage and the database/web portal are outside this release.
 
-| | Component | What it does |
-| :---: | --- | --- |
-| 🎛️ | **Controller** | Prepares work items, coordinates stages, checkpoints decisions, retries incomplete work. |
-| 🔎 | **Extraction Agent** | Extracts specific/broad cell mentions, marker mentions, polarity, confidence, and supporting spans as structured responses, guided by dictionary hints and a zero-shot prompt. |
-| 🚦 | **Risk Gate + Verification Agent** | Flags risky or ambiguous wording (e.g. *inhibition*, *recruitment*) and sends only those candidates to verification; low-risk ones skip the extra model call. If verification is unavailable, a recorded fail-open policy applies and the work is retried within the cycle limit. |
-| 🏷️ | **Normalization Agents** | For mentions local mapping cannot resolve, pick from retrieved Cell Ontology or species-specific NCBI Gene candidates. Output is constrained to the supplied candidate list. |
-| 💾 | **Persistence** | Stores evidence, PMID, source mentions, and provenance beside standardized IDs. Positive, negative, and uncertain relations are all kept. |
+| Component | What it does |
+| --- | --- |
+| **Controller** | Prepares work items, coordinates stages, checkpoints decisions, retries incomplete work. |
+| **Extraction Agent** | Extracts specific/broad cell mentions, marker mentions, polarity, confidence, and supporting spans as structured responses, guided by dictionary hints and a zero-shot prompt. |
+| **Risk Gate + Verification Agent** | Flags risky or ambiguous wording (e.g. *inhibition*, *recruitment*) and sends only those candidates to verification; low-risk ones skip the extra model call. If verification is unavailable, a recorded fail-open policy applies and the work is retried within the cycle limit. |
+| **Normalization Agents** | For mentions local mapping cannot resolve, pick from retrieved Cell Ontology or species-specific NCBI Gene candidates. Output is constrained to the supplied candidate list. |
+| **Persistence** | Stores evidence, PMID, source mentions, and provenance beside standardized IDs. Positive, negative, and uncertain relations are all kept. |
 
 > **Example** — *"Astrocyte cells expressed GFAP."* → `astrocyte` (CL:0000127) ⇄ `GFAP` (NCBI Gene 2670)
 
 Defaults enable dictionary hints, selective verification, and normalization agents with `gpt-4o-mini`. No few-shot examples or gold labels are needed. The supported entry point is `src/pipelines/cellmarker_v2_6_strict/run_pipeline.py`; its directory uses relative symlinks to the canonical sources.
 
-## 📊 Results reported in the papers
+## Results reported in the papers
 
 > [!IMPORTANT]
 > These numbers come from the attached papers and poster, which cover the wider collaborative system. This repository does not include the evaluation code or data and does not claim to reproduce them.
@@ -140,26 +140,26 @@ Evaluated on 376 human-labeled sentences.
 </tr>
 </table>
 
-- 🛡️ Selective verification reduced false positives by **5.96%** without recall loss.
-- 🏷️ Normalization recovered **7.26%** of unmapped cell mentions and **52.94%** of gene mentions.
-- ⚠️ Evaluation is limited by the PMID-specific coverage of the CellMarker reference.
+- Selective verification reduced false positives by **5.96%** without recall loss.
+- Normalization recovered **7.26%** of unmapped cell mentions and **52.94%** of gene mentions.
+- Evaluation is limited by the PMID-specific coverage of the CellMarker reference.
 
-## 🌐 Web portal
+## Web portal
 
 In the full CMAgent system, curated records are served through a searchable portal. Only the database support modules in `webapp/backend/` are included here, because ingestion imports them.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/figures/web_portal_1_search.png" alt="Search and filtering"><br><sub><b>🔍 Flexible multi-parameter search & filtering</b></sub></td>
-<td width="50%"><img src="docs/figures/web_portal_2_evidence.png" alt="Relation source from literature"><br><sub><b>📖 Relation source from literature</b></sub></td>
+<td width="50%"><img src="docs/figures/web_portal_1_search.png" alt="Search and filtering"><br><sub><b>Flexible multi-parameter search & filtering</b></sub></td>
+<td width="50%"><img src="docs/figures/web_portal_2_evidence.png" alt="Relation source from literature"><br><sub><b>Relation source from literature</b></sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/figures/web_portal_3_statistics.png" alt="Statistical distribution and summary"><br><sub><b>📈 Statistical distribution & summary</b></sub></td>
-<td width="50%"><img src="docs/figures/web_portal_4_export.png" alt="Customizable data export"><br><sub><b>⬇️ Customizable data export</b></sub></td>
+<td width="50%"><img src="docs/figures/web_portal_3_statistics.png" alt="Statistical distribution and summary"><br><sub><b>Statistical distribution & summary</b></sub></td>
+<td width="50%"><img src="docs/figures/web_portal_4_export.png" alt="Customizable data export"><br><sub><b>Customizable data export</b></sub></td>
 </tr>
 </table>
 
-## 🚀 Quick start
+## Quick start
 
 **Requirements:** Docker Engine with the Compose plugin, an OpenAI API key, and the external resources described in [Reference resources](docs/REFERENCE_RESOURCES.md). No classifier models are needed. Dependencies use compatible version ranges rather than a frozen lock.
 
@@ -227,7 +227,7 @@ docker compose run --rm pipeline \
 
 </details>
 
-## 📋 Input contract
+## Input contract
 
 <table>
 <tr>
@@ -258,7 +258,7 @@ docker compose run --rm pipeline \
 
 Multiple sentences may share a PMID; conflicting metadata for a PMID is rejected. Metadata is optional at the CLI level, but species is needed for reliable gene mapping. An optional `pseudo_label` column is supported — if present, only `POS` rows are processed. Prefer exporting only selected sentences with the three required columns.
 
-## 💻 Local execution
+## Local execution
 
 <details>
 <summary><b>Run without Docker (Python 3.12)</b></summary>
@@ -285,7 +285,7 @@ The canonical CSV stores rows with both CL and NCBI Gene IDs; relational ingesti
 
 </details>
 
-## 🗂️ Repository layout
+## Repository layout
 
 ```text
 src/extraction/       Structured relation extraction and dictionary hints
@@ -300,6 +300,6 @@ docs/                 Integration/resource docs, figures, and research PDFs
 
 Raw literature, reference-cache snapshots, credentials, model weights, input corpora, databases, and generated run artifacts are not bundled — prepare the external resources before a full run. Model-backed results depend on the supplied inputs, reference resources, and model responses; attaching the papers is not a claim that this release reproduces every reported experiment.
 
-## 📜 Authorship and reuse
+## Authorship and reuse
 
 This is a research portfolio snapshot, not a packaged software release, shared for research visibility and discussion. Please contact the repository owner before reusing the code or reproducing institutional-access collection workflows.
